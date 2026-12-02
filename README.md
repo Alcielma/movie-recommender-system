@@ -52,27 +52,79 @@ movie-recommender-system/
 
 ## Como Executar
 
-1. **Crie e ative um ambiente virtual** (na raiz do projeto):
+> **Pré-requisito:** Python 3 instalado (recomendado Python 3.10–3.12 para compatibilidade com `numpy<2.0.0` e `scikit-surprise`).
+
+1. **Acesse a raiz do projeto** no terminal:
 
    ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
+   cd movie-recommender-system
    ```
 
-2. **Instale as dependências**:
+2. **Crie o ambiente virtual (`venv`)**:
+
+   - **Linux / macOS:**
+
+     ```bash
+     python3 -m venv .venv
+     ```
+
+   - **Windows:**
+
+     ```powershell
+     python -m venv .venv
+     ```
+
+3. **Ative o ambiente virtual**:
+
+   - **Linux / macOS:**
+
+     ```bash
+     source .venv/bin/activate
+     ```
+
+   - **Windows (PowerShell):**
+
+     ```powershell
+     .\.venv\Scripts\Activate.ps1
+     ```
+
+   - **Windows (Prompt de Comando / CMD):**
+
+     ```cmd
+     .venv\Scripts\activate.bat
+     ```
+
+4. **Atualize o `pip` e instale as dependências**:
 
    ```bash
+   python -m pip install --upgrade pip
    pip install -r requirements.txt
    ```
 
-3. **Execute o projeto**:
+5. **Execute o projeto principal**:
 
    ```bash
    python main.py
    ```
 
+6. **Abrir os notebooks no Jupyter** *(opcional, para análise exploratória em `notebooks/`)*:
+
+   ```bash
+   jupyter notebook
+   ```
+
+7. **Para encerrar o ambiente virtual** ao terminar:
+
+   ```bash
+   deactivate
+   ```
+
 ### Dependências principais (`requirements.txt`)
 
-- `pandas==3.1.1`
-- `scikit-learn==1.9.1`
-
+- `numpy<2.0.0` — computação numérica (versão < 2.0.0 para compatibilidade com o `scikit-surprise`)
+- `pandas` — manipulação e análise de dados tabulares
+- `scikit-learn` — divisão treino/teste (`train_test_split`) e utilitários de machine learning
+- `scikit-surprise` — algoritmos e avaliação para sistemas de recomendação (ex.: KNN)
+- `matplotlib` — geração de gráficos e visualizações
+- `seaborn` — visualização estatística de dados
+- `jupyter` — ambiente interativo para execução dos notebooks em `notebooks/`

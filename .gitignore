@@ -1,5 +1,38 @@
+# Ambientes virtuais
+venv/
 .venv/
+env/
+ENV/
+
+# Cache e artefatos compilados do Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+
+# Distribuição e empacotamento
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebook
 .ipynb_checkpoints/
 
+# Variáveis de ambiente
+.env
+.env.*
+
+# Testes e cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
