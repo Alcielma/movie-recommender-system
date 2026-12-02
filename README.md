@@ -9,20 +9,27 @@ Projeto acadêmico de um sistema de recomendação colaborativa de filmes utiliz
 ```text
 movie-recommender-system/
 ├── data/
-│   └── ml-1m/                  # Base original MovieLens 1M (não versionada/inalterada)
-│       ├── movies.dat          # Metadados dos filmes (ID, título, gêneros)
-│       ├── ratings.dat         # Avaliações dos usuários (user_id::movie_id::rating::timestamp)
-│       ├── users.dat           # Dados demográficos dos usuários
-│       └── README              # Documentação original do dataset MovieLens 1M
+│   ├── ml-1m/                  # Base original MovieLens 1M (versionada/inalterada)
+│   │   ├── movies.dat          # Metadados dos filmes (ID, título, gêneros)
+│   │   ├── ratings.dat         # Avaliações dos usuários (user_id::movie_id::rating::timestamp)
+│   │   ├── users.dat           # Dados demográficos dos usuários
+│   │   └── README              # Documentação original do dataset MovieLens 1M
+│   └── processed/              # Conjuntos gerados e versionados para uso direto
+│       ├── train.csv           # Conjunto de treinamento (80%)
+│       ├── test.csv            # Conjunto de teste (20%)
+│       └── predicoes_knn_k40.csv  # Predições do KNN no conjunto de teste
 ├── notebooks/
-│   └── exploracao_dados.ipynb  # Notebook para análise exploratória dos dados
+│   ├── exploracao_dados.ipynb  # Notebook para análise exploratória dos dados
+│   └── treino_teste_knn.ipynb  # Notebook com análise do treino/teste e predições do KNN
 ├── results/
 │   ├── graficos/               # Gráficos comparativos de desempenho (ex.: variação de K)
+│   ├── amostra_predicoes.csv   # Amostra das 100 primeiras predições no conjunto de teste
+│   ├── resumo_treino_teste.csv # Resumo da execução do treinamento e teste
 │   └── metricas.csv            # Registro tabular das métricas de avaliação
 ├── src/                        # Código-fonte modularizado da aplicação
 │   ├── carregar_dados.py       # Leitura e validação dos arquivos da base
-│   ├── preparar_dados.py       # Preparação e divisão treino/teste (80% / 20%)
-│   ├── recomendador.py         # Implementação do modelo colaborativo KNN
+│   ├── preparar_dados.py       # Preparação, divisão (80%/20%) e persistência treino/teste
+│   ├── recomendador.py         # Implementação do modelo colaborativo KNN e predições
 │   └── avaliacao.py            # Cálculo das métricas (Precision, Recall, MAE, MSE)
 ├── main.py                     # Ponto de entrada que integra e executa o fluxo principal
 ├── requirements.txt            # Dependências Python do projeto
@@ -33,10 +40,10 @@ movie-recommender-system/
 ### Papel de cada módulo em `src/`
 
 - **`src/carregar_dados.py`**: Responsável por localizar e carregar os arquivos `.dat` usando caminhos relativos à raiz do projeto (`pathlib.Path`). Atualmente implementa `carregar_ratings()`, que lê `data/ml-1m/ratings.dat` com Pandas.
-- **`src/preparar_dados.py`**: Responsável pelo pré-processamento e separação dos dados. Atualmente implementa `dividir_dados()`, que divide as avaliações em **80% treinamento** e **20% teste** via `train_test_split` (`random_state=42`).
-- **`src/recomendador.py`**: Módulo reservado para a modelagem e treinamento do recomendador colaborativo baseado em KNN *(etapa futura)*.
+- **`src/preparar_dados.py`**: Responsável pelo pré-processamento, divisão dos dados em **80% treinamento** e **20% teste** (`dividir_dados()`, `random_state=42`) e persistência/leitura em `data/processed/` (`salvar_divisao_dados()`, `carregar_divisao_dados()`).
+- **`src/recomendador.py`**: Implementa o recomendador colaborativo baseado em KNN (`KNNBasic` do `scikit-surprise`), incluindo treinamento (`treinar_modelo_knn()`), teste (`testar_modelo()`), execução combinada (`executar_recomendador()`) e persistência/leitura de predições (`salvar_predicoes()`, `carregar_predicoes()`).
 - **`src/avaliacao.py`**: Módulo reservado para o cálculo das métricas Precision, Recall, MAE e MSE e comparação de diferentes valores de $K$ *(etapa futura)*.
-- **`main.py`**: Orquestra a execução das etapas já implementadas, exibindo um resumo da base carregada e da divisão entre treinamento e teste.
+- **`main.py`**: Orquestra o fluxo principal: carrega a base, divide e salva treino/teste (80% / 20%), treina o modelo KNN colaborativo, gera e salva as predições sobre o conjunto de teste.
 
 ---
 
@@ -45,7 +52,7 @@ movie-recommender-system/
 - [x] Estruturação do projeto e organização da base MovieLens 1M
 - [x] Carregamento da base de avaliações (`src/carregar_dados.py`)
 - [x] Divisão dos dados em 80% treino e 20% teste (`src/preparar_dados.py`)
-- [ ] Implementação do recomendador colaborativo com KNN (`src/recomendador.py`)
+- [x] Implementação do recomendador colaborativo com KNN (`src/recomendador.py`)
 - [ ] Avaliação com Precision, Recall, MAE e MSE e comparação de valores de $K$ (`src/avaliacao.py`)
 
 ---
