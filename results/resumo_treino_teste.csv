@@ -1,0 +1,2 @@
+algoritmo,k,similaridade,user_based,qtd_treino,qtd_teste,total_predicoes,predicoes_impossiveis,tempo_treino_s,tempo_teste_s,media_nota_real,media_nota_prevista
+KNNBasic,40,cosine,False,800167,200042,200042,27,22.22,65.18,3.5824,3.7765
