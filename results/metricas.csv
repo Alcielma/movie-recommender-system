@@ -1,0 +1,6 @@
+k,similaridade,user_based,top_n,limiar_relevancia,precision,recall,mae,mse,tempo_treino_s,tempo_teste_s
+5,cosine,False,10,4.0,0.6861,0.4328,0.8491,1.1983,14.63,39.19
+10,cosine,False,10,4.0,0.6785,0.4188,0.8095,1.0809,15.24,43.66
+20,cosine,False,10,4.0,0.6128,0.3667,0.7895,1.0246,16.87,45.94
+40,cosine,False,10,4.0,0.5085,0.2905,0.784,1.0065,15.14,60.64
+60,cosine,False,10,4.0,0.4425,0.2506,0.7853,1.0063,14.78,65.74

@@ -1,13 +1,14 @@
-import time
-
+from src.avaliacao import (
+    comparar_valores_k,
+    gerar_graficos_comparativos_k,
+    salvar_metricas,
+)
 from src.carregar_dados import carregar_ratings
 from src.preparar_dados import dividir_dados, salvar_divisao_dados
 from src.recomendador import (
     predicoes_para_dataframe,
     salvar_predicoes,
     salvar_resultados_treino_teste,
-    testar_modelo,
-    treinar_modelo_knn,
 )
 
 
@@ -51,34 +52,42 @@ def main() -> None:
     print(f"- Treino salvo em: {caminho_treino}")
     print(f"- Teste salvo em: {caminho_teste}")
 
-    k = 40
+    valores_k = [5, 10, 20, 40, 60]
+    k_destaque = 40
     sim_name = "cosine"
     user_based = False
 
     print(
-        f"\n6. Treinando recomendador colaborativo KNN "
-        f"(k={k}, similaridade='{sim_name}', user_based={user_based})..."
+        f"\n6. Comparando recomendador colaborativo KNN para K={valores_k} "
+        f"(similaridade='{sim_name}', user_based={user_based})..."
     )
-    inicio_treino = time.perf_counter()
-    modelo = treinar_modelo_knn(
+    df_metricas, predicoes_por_k = comparar_valores_k(
         train_data=train_data,
-        k=k,
+        test_data=test_data,
+        valores_k=valores_k,
         sim_name=sim_name,
         user_based=user_based,
+        top_n=10,
+        limiar_relevancia=4.0,
     )
-    tempo_treino = time.perf_counter() - inicio_treino
-    print(f"- Treinamento concluído em {tempo_treino:.2f}s.")
 
-    print("\n7. Testando recomendador no conjunto de teste (20%)...")
-    inicio_teste = time.perf_counter()
-    predicoes = testar_modelo(modelo=modelo, test_data=test_data)
-    tempo_teste = time.perf_counter() - inicio_teste
+    caminho_metricas = salvar_metricas(df_metricas)
+    graficos_k = gerar_graficos_comparativos_k(df_metricas)
 
-    caminho_predicoes = salvar_predicoes(predicoes, k=k)
+    print("\n7. Comparação das métricas por quantidade de vizinhos (K):")
+    print(df_metricas.to_string(index=False))
+    print(f"\n- Tabela comparativa salva em: {caminho_metricas}")
+    for nome_grafico, caminho_grafico in graficos_k.items():
+        print(f"- Gráfico ({nome_grafico}) salvo em: {caminho_grafico}")
+
+    predicoes = predicoes_por_k[k_destaque]
+    caminho_predicoes = salvar_predicoes(predicoes, k=k_destaque)
     df_predicoes = predicoes_para_dataframe(predicoes)
     qtd_impossiveis = int(df_predicoes["was_impossible"].sum())
 
-    print(f"- Teste concluído em {tempo_teste:.2f}s.")
+    linha_destaque = df_metricas.loc[df_metricas["k"] == k_destaque].iloc[0]
+
+    print(f"\n8. Detalhes do modelo de referência (k={k_destaque}):")
     print(f"- Total de predições geradas: {len(predicoes):,}")
     print(f"- Predições sem vizinhos suficientes (fallback média global): {qtd_impossiveis:,}")
     print(f"- Predições completas salvas em: {caminho_predicoes}")
@@ -89,18 +98,15 @@ def main() -> None:
         df_predicoes=df_predicoes,
         qtd_treino=qtd_treino,
         qtd_teste=qtd_teste,
-        k=k,
+        k=k_destaque,
         sim_name=sim_name,
         user_based=user_based,
-        tempo_treino_s=tempo_treino,
-        tempo_teste_s=tempo_teste,
+        tempo_treino_s=float(linha_destaque["tempo_treino_s"]),
+        tempo_teste_s=float(linha_destaque["tempo_teste_s"]),
     )
-    print("\n8. Resultados salvos em results/:")
+    print("\n9. Resultados adicionais salvos em results/:")
     for nome, caminho in arquivos_salvos.items():
         print(f"- {nome}: {caminho}")
-
-    # Próxima etapa (src/avaliacao.py): receber `predicoes` para calcular
-    # Precision, Recall, MAE e MSE e repetir para diferentes valores de K.
 
 
 if __name__ == "__main__":
